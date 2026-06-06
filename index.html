@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" x-data="portfolio()" x-init="init()">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Up Next Photography — Of the Carolinas</title>
+  <meta name="description" content="Up Next Photography of the Carolinas — capturing people, places, and moments across Charlotte, NC and beyond." />
+
+  <!-- Google Fonts: DM Sans (body) + DM Serif Display (display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Alpine.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────
+    //  OWNER'S GUIDE — HOW TO ADD OR EDIT PROJECTS
+    // ─────────────────────────────────────────────────────────────
+    //  1. Find the `projects` array inside the `portfolio()` function below.
+    //  2. Copy any existing project object as a template.
+    //  3. Fill in your own values:
+    //       title     — the project name shown on the card
+    //       category  — discipline label (e.g. "Brand Identity", "Web Design")
+    //       year      — four-digit year as a string, e.g. "2024"
+    //       imageURL  — a direct URL to your image (Unsplash, Cloudinary, etc.)
+    //                   Recommended aspect ratio: 4:3 or 3:2 (landscape)
+    //       link      — the URL the card opens when clicked ("/" or a full URL)
+    //  4. Save the file. That's it — no rebuild needed.
+    // ─────────────────────────────────────────────────────────────
+
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#fbfbfb',
+            ink:    '#0a0f1e',
+            muted:  '#5a6270',
+            rule:   '#e4e8ef',
+            accent: '#0057d9',        /* Up Next royal blue */
+            'accent-light': '#1a6ff0',
+            'accent-glow':  'rgba(0,87,217,0.12)',
+          },
+          fontFamily: {
+            sans:    ['"DM Sans"', 'sans-serif'],
+            display: ['"DM Serif Display"', 'serif'],
+          },
+          fontSize: {
+            '2xs': ['0.65rem', { lineHeight: '1rem' }],
+          },
+          transitionDuration: {
+            500: '500ms',
+          },
+          transitionTimingFunction: {
+            'out-smooth': 'cubic-bezier(0.16, 1, 0.3, 1)',
+          },
+          letterSpacing: {
+            widest2: '0.18em',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Base Reset ───────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      background-color: #fbfbfb;
+      color: #0a0f1e;
+      font-family: "DM Sans", sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Selection ──────────────────────────────── */
+    ::selection {
+      background: #0057d9;
+      color: #ffffff;
+    }
+
+    /* ── Nav ────────────────────────────────────── */
+    .nav-link {
+      position: relative;
+      font-size: 0.8125rem;
+      letter-spacing: 0.04em;
+      color: #5a6270;
+      text-decoration: none;
+      transition: color 400ms ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: #0057d9;
+      transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-link:hover { color: #0057d9; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* ── UN Logo Mark ───────────────────────────── */
+    .un-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+    .un-badge {
+      width: 34px; height: 34px;
+      border-radius: 6px;
+      background: #0057d9;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,87,217,0.30);
+    }
+    .un-wordmark {
+      display: flex; flex-direction: column;
+      line-height: 1;
+    }
+    .un-wordmark-top {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #0a0f1e;
+    }
+    .un-wordmark-sub {
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5a6270;
+      margin-top: 1px;
+    }
+
+    /* ── Hero ───────────────────────────────────── */
+    .hero-title {
+      font-family: "DM Serif Display", serif;
+      font-style: italic;
+      font-size: clamp(2.8rem, 7vw, 6.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: #0a0f1e;
+    }
+    .hero-sub {
+      font-size: 0.875rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #5a6270;
+      font-weight: 400;
+    }
+
+    /* ── Section Headings ───────────────────────── */
+    .section-label {
+      font-size: 0.6875rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #5a6270;
+      font-weight: 500;
+    }
+
+    /* ── Project Card ───────────────────────────── */
+    .card {
+      position: relative;
+      display: block;
+      background: #f4f4f2;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card-image-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: #ebebeb;
+    }
+
+    .card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 600ms ease;
+      will-change: transform;
+    }
+
+    .card:hover .card-image {
+      transform: scale(1.045);
+    }
+
+    /* Overlay on hover */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 15, 15, 0);
+      transition: background 500ms ease;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.25rem;
+      pointer-events: none;
+    }
+    .card:hover .card-overlay {
+      background: rgba(0, 40, 120, 0.07);
+    }
+
+    /* Arrow icon hidden → visible on hover */
+    .card-arrow {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 50%;
+      background: #0057d9;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transform: translate(4px, -4px);
+      transition: opacity 400ms ease, transform 400ms cubic-bezier(0.16,1,0.3,1);
+      backdrop-filter: blur(6px);
+    }
+    .card:hover .card-arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    .card-meta {
+      padding: 1rem 1.125rem 1.125rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      transition: color 300ms ease;
+    }
+    .card:hover .card-title { color: #0057d9; }
+
+    .card-category {
+      font-size: 0.6875rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5a6270;
+      white-space: nowrap;
+    }
+
+    .card-year {
+      font-size: 0.75rem;
+      color: #8a9ab0;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* ── Divider ────────────────────────────────── */
+    .rule { border-color: #e4e8ef; }
+
+    /* ── Footer ─────────────────────────────────── */
+    .social-link {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5a6270;
+      text-decoration: none;
+      transition: color 300ms ease;
+    }
+    .social-link:hover { color: #0057d9; }
+
+    /* ── Fade-up entrance animation ─────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.22s; }
+    .delay-3 { animation-delay: 0.36s; }
+    .delay-4 { animation-delay: 0.5s; }
+
+    /* ── Cursor dot — brand blue ────────────────── */
+    .cursor-dot {
+      pointer-events: none;
+      position: fixed;
+      z-index: 9999;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #0057d9;
+      transform: translate(-50%, -50%);
+      transition: width 300ms ease, height 300ms ease, opacity 200ms ease;
+    }
+    .cursor-ring {
+      pointer-events: none;
+      position: fixed;
+      z-index: 9998;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,87,217,0.4);
+      transform: translate(-50%, -50%);
+      transition: all 120ms ease;
+    }
+
+    /* ── Scrollbar ──────────────────────────────── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: #d0d0d0; border-radius: 2px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    /* ── Reduced motion ─────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .card-image { transition: none !important; }
+      .fade-up { animation: none !important; opacity: 1 !important; }
+    }
+
+    /* ── Available badge — brand blue ───────────── */
+    .avail-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #0057d9;
+      background: rgba(0,87,217,0.07);
+      padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+      border-radius: 100px;
+      border: 1px solid rgba(0,87,217,0.2);
+    }
+    .avail-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #0057d9;
+      animation: pulse-blue 2s ease-in-out infinite;
+    }
+    @keyframes pulse-blue {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Stat numbers ───────────────────────────── */
+    .stat-num {
+      font-family: "DM Serif Display", serif;
+      font-size: 2.25rem;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Skip to content (keyboard / screen reader accessibility) -->
+  <a href="#work"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-ink focus:text-canvas focus:px-4 focus:py-2 focus:text-xs focus:rounded-sm focus:outline-none">
+    Skip to main content
+  </a>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="cursor-dot hidden md:block" id="cursorDot"></div>
+  <div class="cursor-ring hidden md:block" id="cursorRing"></div>
+
+  <!-- ────────────────────────────────────────────
+       NAV — Sticky, minimal
+  ───────────────────────────────────────────── -->
+  <header class="sticky top-0 z-50 bg-canvas/90 backdrop-blur-md border-b rule">
+    <div class="max-w-screen-xl mx-auto px-6 md:px-10 h-14 flex items-center justify-between">
+
+      <!-- UN Logo + Wordmark -->
+      <a href="/" class="un-logo" aria-label="Up Next Photography — Home">
+        <!-- UN monogram badge (matches brand logo) -->
+        <div class="un-badge" aria-hidden="true">
+          <svg width="20" height="18" viewBox="0 0 20 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 4-pointed star accent -->
+            <path d="M14.5 1 L15.2 5.5 L19.5 6 L15.2 6.5 L14.5 11 L13.8 6.5 L9.5 6 L13.8 5.5 Z" fill="rgba(255,255,255,0.55)" />
+            <!-- U letterform -->
+            <path d="M1 2 L1 11 Q1 16 6 16 Q11 16 11 11 L11 2" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- N letterform -->
+            <path d="M13 16 L13 2 L19 16 L19 2" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+        </div>
+        <div class="un-wordmark">
+          <span class="un-wordmark-top">Up Next</span>
+          <span class="un-wordmark-sub">Photography</span>
+        </div>
+      </a>
+
+      <!-- Nav links -->
+      <nav class="hidden md:flex items-center gap-8" aria-label="Primary navigation">
+        <a href="#work"    class="nav-link">Work</a>
+        <a href="#about"   class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <!-- CTA -->
+      <a href="mailto:hello@upnextphotography.com"
+         class="text-xs font-medium tracking-widest uppercase border px-4 py-2 rounded-sm transition-all duration-500 ease-out"
+         style="letter-spacing:0.12em; color:#0057d9; border-color:#0057d9; background:transparent;"
+         onmouseover="this.style.background='#0057d9';this.style.color='#fff';"
+         onmouseout="this.style.background='transparent';this.style.color='#0057d9';">
+        Book a Shoot
+      </a>
+    </div>
+  </header>
+
+
+  <main id="main-content">
+
+  <!-- ────────────────────────────────────────────
+       HERO
+  ───────────────────────────────────────────── -->
+  <section class="max-w-screen-xl mx-auto px-6 md:px-10 pt-20 pb-20 md:pt-28 md:pb-24">
+
+    <div class="fade-up delay-1">
+      <div class="avail-badge mb-8">
+        <span class="avail-dot"></span>
+        Now booking 2025 sessions
+      </div>
+    </div>
+
+    <h1 class="hero-title fade-up delay-2 max-w-3xl">
+      Every frame tells<br>the story next.
+    </h1>
+
+    <div class="mt-8 flex flex-col sm:flex-row sm:items-end gap-6 sm:gap-12 fade-up delay-3">
+      <p class="text-base max-w-sm leading-relaxed font-light" style="color:#5a6270">
+        Charlotte-based photography studio capturing portraits, events, and commercial work across North and South Carolina — with an eye for what's up next.
+      </p>
+      <div class="flex gap-10 shrink-0">
+        <div>
+          <div class="stat-num">500+</div>
+          <div class="text-xs uppercase tracking-wider mt-1" style="color:#5a6270">Sessions</div>
+        </div>
+        <div>
+          <div class="stat-num">6+</div>
+          <div class="text-xs uppercase tracking-wider mt-1" style="color:#5a6270">Years</div>
+        </div>
+        <div>
+          <div class="stat-num">2</div>
+          <div class="text-xs uppercase tracking-wider mt-1" style="color:#5a6270">Carolinas</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Divider -->
+  <div class="max-w-screen-xl mx-auto px-6 md:px-10">
+    <hr class="rule" />
+  </div>
+
+
+  <!-- ────────────────────────────────────────────
+       SELECTED WORK GRID
+  ───────────────────────────────────────────── -->
+  <section id="work" class="max-w-screen-xl mx-auto px-6 md:px-10 py-16 md:py-20">
+
+    <!-- Section header -->
+    <div class="flex items-center justify-between mb-10">
+      <span class="section-label">Selected Work</span>
+      <span class="text-xs text-muted font-light" x-text="projects.length + ' projects'"></span>
+    </div>
+
+    <!--
+      PROJECT GRID — auto-generated from `projects` array.
+      1 column on mobile, 2 columns on md+.
+      To add a project, edit the `projects` array in the script below.
+    -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+      <template x-for="(project, index) in projects" :key="project.title">
+        <a
+          :href="project.link"
+          class="card group"
+          :style="`animation-delay: ${index * 0.07}s`"
+          :aria-label="`View ${project.title}`"
+        >
+          <!-- Image -->
+          <div class="card-image-wrap">
+            <img
+              :src="project.imageURL"
+              :alt="project.title"
+              class="card-image"
+              loading="lazy"
+              decoding="async"
+            />
+            <!-- Subtle overlay -->
+            <div class="card-overlay"></div>
+            <!-- Arrow badge -->
+            <div class="card-arrow" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke="#ffffff" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Metadata -->
+          <div class="card-meta">
+            <div>
+              <div class="card-title" x-text="project.title"></div>
+              <div class="card-category mt-0.5" x-text="project.category"></div>
+            </div>
+            <div class="card-year" x-text="project.year"></div>
+          </div>
+        </a>
+      </template>
+    </div>
+
+  </section>
+
+  <!-- Divider -->
+  <div class="max-w-screen-xl mx-auto px-6 md:px-10">
+    <hr class="rule" />
+  </div>
+
+
+  <!-- ────────────────────────────────────────────
+       ABOUT STRIP
+  ───────────────────────────────────────────── -->
+  <section id="about" class="max-w-screen-xl mx-auto px-6 md:px-10 py-16 md:py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
+
+      <div>
+        <span class="section-label block mb-6">About</span>
+        <h2 style="font-family:'DM Serif Display',serif; font-style:italic; font-size:clamp(1.6rem,3.5vw,2.6rem); line-height:1.15; letter-spacing:-0.02em;" class="mb-6">
+          The Carolinas,<br>seen differently.
+        </h2>
+        <p class="text-sm leading-relaxed font-light mb-4" style="color:#5a6270">
+          Up Next Photography is a Charlotte-based studio specializing in portraits, events, branding, and lifestyle work across North and South Carolina. We bring a bold, cinematic eye to every session.
+        </p>
+        <p class="text-sm leading-relaxed font-light" style="color:#5a6270">
+          Founded on the belief that great photography isn't just captured — it's created. Whether it's a corporate headshot or a full editorial shoot, we make sure your moment is up next.
+        </p>
+      </div>
+
+      <div class="space-y-5">
+        <span class="section-label block mb-6">Services</span>
+        <!-- Expertise list -->
+        <template x-for="skill in expertise" :key="skill.name">
+          <div class="flex items-center justify-between py-3 border-b rule">
+            <span class="text-sm font-light" x-text="skill.name"></span>
+            <span class="section-label" x-text="skill.type"></span>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- Divider -->
+  <div class="max-w-screen-xl mx-auto px-6 md:px-10">
+    <hr class="rule" />
+  </div>
+
+
+  </main><!-- /main -->
+
+  <!-- ────────────────────────────────────────────
+       FOOTER
+  ───────────────────────────────────────────── -->
+  <footer id="contact" class="max-w-screen-xl mx-auto px-6 md:px-10 py-12 md:py-16">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+
+      <!-- Left -->
+      <div>
+        <p style="font-family:'DM Serif Display',serif; font-style:italic; font-size:clamp(1.4rem,3vw,2rem); letter-spacing:-0.02em; line-height:1.2;" class="mb-3">
+          Ready for your<br>next shot?
+        </p>
+        <a href="mailto:hello@upnextphotography.com"
+           class="text-sm font-medium underline decoration-1 underline-offset-4 transition-colors duration-300"
+           style="color:#0057d9;"
+           onmouseover="this.style.color='#5a6270'"
+           onmouseout="this.style.color='#0057d9'">
+          hello@upnextphotography.com
+        </a>
+      </div>
+
+      <!-- Social links -->
+      <nav class="flex flex-wrap gap-6" aria-label="Social links">
+        <a href="#" class="social-link">Instagram</a>
+        <a href="#" class="social-link">Facebook</a>
+        <a href="#" class="social-link">TikTok</a>
+        <a href="#" class="social-link">LinkedIn</a>
+      </nav>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-12 pt-6 border-t rule">
+      <span class="text-xs font-light" style="color:#5a6270">© <span x-text="new Date().getFullYear()"></span> Up Next Photography of the Carolinas. All rights reserved.</span>
+      <span class="text-xs font-light" style="color:#5a6270">Charlotte, NC</span>
+    </div>
+  </footer>
+
+
+  <!-- ────────────────────────────────────────────
+       ALPINE.JS — Data + Interactions
+  ───────────────────────────────────────────── -->
+  <script>
+    function portfolio() {
+      return {
+
+        // ─────────────────────────────────────────
+        //  PROJECTS ARRAY
+        //  → Edit this list to update your portfolio.
+        //    Each object needs: title, category, year, imageURL, link
+        // ─────────────────────────────────────────
+        projects: [
+          {
+            title:    'Friday Night Lights — HS Football',
+            category: 'Football',
+            year:     '2024',
+            imageURL: 'https://images.unsplash.com/photo-1566577739112-5180d4bf9390?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+          {
+            title:    'Courtside — Local Basketball Series',
+            category: 'Basketball',
+            year:     '2024',
+            imageURL: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+          {
+            title:    'Diamond Days — Baseball Season',
+            category: 'Baseball',
+            year:     '2024',
+            imageURL: 'https://images.unsplash.com/photo-1529768167801-9173d94c2a42?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+          {
+            title:    'The Beautiful Game — Soccer',
+            category: 'Soccer',
+            year:     '2023',
+            imageURL: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+          {
+            title:    'Track & Field — State Championships',
+            category: 'Track & Field',
+            year:     '2023',
+            imageURL: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+          {
+            title:    'On the Mat — Wrestling Invitational',
+            category: 'Wrestling',
+            year:     '2023',
+            imageURL: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?w=900&q=85&auto=format&fit=crop',
+            link:     '/',
+          },
+        ],
+
+        // ─────────────────────────────────────────
+        //  SERVICES LIST  (About section)
+        // ─────────────────────────────────────────
+        expertise: [
+          { name: 'Football & Basketball',     type: 'Flagship' },
+          { name: 'Baseball & Soccer',          type: 'Flagship' },
+          { name: 'Track, Field & Wrestling',   type: 'Field' },
+          { name: 'Tournaments & Championships',type: 'Events' },
+          { name: 'Athlete Portraits',          type: 'Studio' },
+        ],
+
+        // ─────────────────────────────────────────
+        //  LIFECYCLE
+        // ─────────────────────────────────────────
+        init() {
+          this.initCursor();
+          this.initScrollReveal();
+        },
+
+        // Custom cursor
+        initCursor() {
+          const dot  = document.getElementById('cursorDot');
+          const ring = document.getElementById('cursorRing');
+          if (!dot || !ring) return;
+
+          let mouseX = 0, mouseY = 0;
+          let ringX  = 0, ringY  = 0;
+          let raf;
+
+          const lerp = (a, b, t) => a + (b - a) * t;
+
+          document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            dot.style.left = mouseX + 'px';
+            dot.style.top  = mouseY + 'px';
+          });
+
+          // Smooth ring lag
+          function animateRing() {
+            ringX = lerp(ringX, mouseX, 0.12);
+            ringY = lerp(ringY, mouseY, 0.12);
+            ring.style.left = ringX + 'px';
+            ring.style.top  = ringY + 'px';
+            raf = requestAnimationFrame(animateRing);
+          }
+          animateRing();
+
+          // Scale on hoverable elements
+          document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+              dot.style.transform  = 'translate(-50%,-50%) scale(2.5)';
+              ring.style.transform = 'translate(-50%,-50%) scale(1.6)';
+              ring.style.opacity   = '0.5';
+            });
+            el.addEventListener('mouseleave', () => {
+              dot.style.transform  = 'translate(-50%,-50%) scale(1)';
+              ring.style.transform = 'translate(-50%,-50%) scale(1)';
+              ring.style.opacity   = '1';
+            });
+          });
+        },
+
+        // Staggered scroll reveal for cards
+        initScrollReveal() {
+          const cards = document.querySelectorAll('.card');
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                  entry.target.style.opacity  = '1';
+                  entry.target.style.transform = 'translateY(0)';
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+          );
+
+          cards.forEach((card, i) => {
+            card.style.opacity   = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = `opacity 0.6s cubic-bezier(0.16,1,0.3,1) ${i * 0.06}s, transform 0.6s cubic-bezier(0.16,1,0.3,1) ${i * 0.06}s`;
+            io.observe(card);
+          });
+        },
+
+      }; // end portfolio()
+    }
+  </script>
+</body>
+</html>
